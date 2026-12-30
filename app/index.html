@@ -9256,7 +9256,7 @@ kfpRead();
 /* toasts from 1.23 were called with one argument: show them as a normal toast */
 (function(){const _t=toast;toast=function(a,b,c,d){if(b===undefined&&!(a in IC))return _t("check",a,"",c||4000);return _t(a,b,c,d)}})();
 IC.key='<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>';
-const FM_TRIAL=7,FM_OLD=30,FM_ADMAX=3,FM_STEPS=5000;
+const FM_TRIAL=7,FM_OLD=30,FM_ADMAX=2,FM_STEPS=5000;
 function fmInit(){
  if(S.fm&&S.fm.start!=null)return;
  let k=null;try{k=JSON.parse(localStorage.getItem("kf_trial")||"null")}catch(e){}
@@ -9498,7 +9498,7 @@ function colMark(h,id,body,title){if(!h||!body.length)return;const open=!!KF_COL
  h.classList.toggle("col-open",open);body.forEach(x=>x.classList.toggle("col-x",!open))}
 function colCard(c,id){const k=[...c.children];if(k.length<2)return;colMark(k[0],id,k.slice(1))}
 function colApply(){const sc=document.querySelector("#main section.screen");if(!sc)return;const kids=[...sc.children];
- if(tab==="me"){kids.forEach((c,i)=>{if(c.classList.contains("card"))colCard(c,"me"+i)})}
+ if(tab==="me"){kids.forEach((c,i)=>{if(c.classList.contains("card")&&!c.querySelector("[data-petset]")&&c.querySelectorAll(":scope > button,:scope > a").length<3)colCard(c,"me"+i)})}
  else if(tab==="workout"){
   const pw=sc.querySelector(":scope > .pw"),ms=sc.querySelector(":scope > div .exs");const mv=ms&&ms.closest("section.screen > div");
   if(pw&&mv&&!pw.dataset.moved){const sh=pw.previousElementSibling;mv.after(pw);if(sh&&sh.classList.contains("sech"))mv.after(sh);pw.dataset.moved=1}
@@ -9514,6 +9514,35 @@ document.addEventListener("click",colTap);document.addEventListener("keydown",co
 (function(){const _vd=vDiet;vDiet=function(){const h=_vd();if(!modOn("coach"))return h;
  return h.replace(/(<button class="sech-a" data-dmode="week">[\s\S]*?<\/button>)/,`<span class="row" style="gap:12px;white-space:nowrap;flex:0 0 auto"><button class="sech-a" data-go="coach" style="font-size:13px">${ic("bot")}Ask AI coach</button>$1</span>`)}})();
 try{I18N.ur["Ask AI coach"]="AI کوچ سے پوچھیں";I18N.ar["Ask AI coach"]="اسأل المدرب الذكي";I18N.hi["Ask AI coach"]="AI कोच से पूछें"}catch(e){}
+
+/* ---------- 1.24: after the trial, today opens with 2 keys (meal + workout); coach opens with the meal key ---------- */
+const fmCoachOpen=()=>!fmLocked()||fmOpen("meal");
+/* Home: today's workout locked like the meals */
+(function(){const _vh=vHome;vHome=function(){let h=_vh();if(!S.onboarded||!S.trainOn||!fmLocked()||fmOpen("wo"))return h;
+ const a=h.indexOf(`<div class="sech"><h2>Today's workout</h2>`),p=h.indexOf(`<div class="sech"><h2>Your progress</h2>`),e=p>0?h.lastIndexOf("</div>",p):-1;
+ if(a<0||e<=a)return h;
+ return h.slice(0,a)+`<div class="sech"><h2>Today's workout</h2></div><button class="card fm-mini" data-fm-sheet="wo"><span class="fm-lk-ic">🔒</span><span class="grow"><b>Today's workout is locked</b><span class="small muted">Open it with a key or a short ad.</span></span>${ic("right")}</button>`+h.slice(e)}})();
+/* "your next step" never shows a locked meal or workout */
+(function(){const _ns=nextStep;nextStep=function(){const n=_ns();if(!fmLocked()||!n)return n;const b=n.btn||"";
+ if((n.plate||b.includes("data-eat"))&&!fmOpen("meal"))return Object.assign({},n,{plate:null,title:"Today's meal plan is locked",body:"Open it with a key or a short ad.",btn:`<button class="btn" data-fm-sheet="meal">🔒 Open meal plan</button>`});
+ if(b.includes("data-startwo")&&!fmOpen("wo"))return Object.assign({},n,{title:"Today's workout is locked",body:"Open it with a key or a short ad.",btn:`<button class="btn" data-fm-sheet="wo">🔒 Open workout</button>`});
+ return n}})();
+/* nothing can be marked eaten or started while locked */
+document.addEventListener("click",e=>{if(!S.onboarded||!fmLocked())return;
+ const a=e.target.closest("[data-eat]"),w=e.target.closest("[data-startwo]");
+ const k=a&&!fmOpen("meal")?"meal":w&&!fmOpen("wo")?"wo":null;if(!k)return;
+ e.stopImmediatePropagation();e.preventDefault();fmSheet(k)},true);
+/* coach: opens with today's meal key */
+(function(){const _vc=vCoach;vCoach=function(){if(fmCoachOpen())return _vc();
+ return `<section class="screen"><div class="coachhead"><div class="lbl">AI personal trainer & nutritionist</div><h1>Coach</h1></div><div class="card fm-lock"><div class="fm-lk-top"><span class="fm-lk-ic">🔒</span><div class="grow"><h2>The coach opens with today's meal plan</h2><p class="small muted">Open today's meal plan with a key or a short ad, and the coach opens with it until midnight.</p></div></div><button class="fm-opt" data-fm-sheet="meal"><i>🍽️</i><span class="grow"><b>Open today's meal plan</b><span class="small">With a key or a short ad</span></span><span class="fm-r">Open</span></button><button class="fm-opt gold" data-kfp-open><i>👑</i><span class="grow"><b>Get Premium</b><span class="small">Every meal plan and workout, no ads</span></span><span class="fm-r">See plans</span></button></div></section>`}})();
+(function(){const _gs=guestSend,_sc=sendChat;
+ guestSend=function(){if(!fmCoachOpen()){tab="coach";render();return}return _gs.apply(this,arguments)};
+ sendChat=function(){if(!fmCoachOpen()){tab="coach";render();return}return _sc.apply(this,arguments)}})();
+/* the guest coach doesn't tell a locked workout */
+(function(){const _gr=guestReply;guestReply=function(q){if(fmLocked()&&!fmOpen("wo")&&/workout|exercise|train|gym|move|warzish|ورزش|व्यायाम|वर्कआउट|تمرين/i.test(q||""))return "Today's workout is locked. Open it with a key from your daily tasks, a short ad, or Premium, and I'll help you with it.";return _gr(q)}})();
+try{Object.assign(I18N.ur,{"Today's workout is locked":"آج کی ورزش لاک ہے","Open it with a key or a short ad.":"اسے چابی یا ایک مختصر اشتہار سے کھولیں۔","Today's meal plan is locked":"آج کا کھانے کا پلان لاک ہے","🔒 Open meal plan":"🔒 کھانے کا پلان کھولیں","🔒 Open workout":"🔒 ورزش کھولیں","The coach opens with today's meal plan":"کوچ آج کے کھانے کے پلان کے ساتھ کھلتا ہے","Open today's meal plan with a key or a short ad, and the coach opens with it until midnight.":"آج کا کھانے کا پلان چابی یا مختصر اشتہار سے کھولیں، کوچ بھی آدھی رات تک ساتھ کھل جائے گا۔","Open today's meal plan":"آج کا کھانے کا پلان کھولیں","With a key or a short ad":"چابی یا مختصر اشتہار سے","Today's workout is locked. Open it with a key from your daily tasks, a short ad, or Premium, and I'll help you with it.":"آج کی ورزش لاک ہے۔ اسے روزانہ کے کاموں کی چابی، مختصر اشتہار یا پریمیم سے کھولیں، پھر میں مدد کروں گا۔"});
+ Object.assign(I18N.ar,{"Today's workout is locked":"تمرين اليوم مقفل","Open it with a key or a short ad.":"افتحه بمفتاح أو بإعلان قصير.","Today's meal plan is locked":"خطة وجبات اليوم مقفلة","🔒 Open meal plan":"🔒 افتح خطة الوجبات","🔒 Open workout":"🔒 افتح التمرين","The coach opens with today's meal plan":"المدرب يُفتح مع خطة وجبات اليوم","Open today's meal plan with a key or a short ad, and the coach opens with it until midnight.":"افتح خطة وجبات اليوم بمفتاح أو بإعلان قصير، ويُفتح المدرب معها حتى منتصف الليل.","Open today's meal plan":"افتح خطة وجبات اليوم","With a key or a short ad":"بمفتاح أو بإعلان قصير","Today's workout is locked. Open it with a key from your daily tasks, a short ad, or Premium, and I'll help you with it.":"تمرين اليوم مقفل. افتحه بمفتاح من مهامك اليومية أو بإعلان قصير أو ببريميوم، وسأساعدك فيه."});
+ Object.assign(I18N.hi,{"Today's workout is locked":"आज का वर्कआउट लॉक है","Open it with a key or a short ad.":"इसे चाबी या एक छोटे विज्ञापन से खोलें।","Today's meal plan is locked":"आज का खाने का प्लान लॉक है","🔒 Open meal plan":"🔒 खाने का प्लान खोलें","🔒 Open workout":"🔒 वर्कआउट खोलें","The coach opens with today's meal plan":"कोच आज के खाने के प्लान के साथ खुलता है","Open today's meal plan with a key or a short ad, and the coach opens with it until midnight.":"आज का खाने का प्लान चाबी या छोटे विज्ञापन से खोलें, कोच भी आधी रात तक साथ खुल जाएगा।","Open today's meal plan":"आज का खाने का प्लान खोलें","With a key or a short ad":"चाबी या छोटे विज्ञापन से","Today's workout is locked. Open it with a key from your daily tasks, a short ad, or Premium, and I'll help you with it.":"आज का वर्कआउट लॉक है। इसे रोज़ के कामों की चाबी, छोटे विज्ञापन या प्रीमियम से खोलें, फिर मैं मदद करूँगा।"})}catch(e){}
 
 /* ================= EVENTS ================= */
 function popPick(sel){try{const el=document.querySelector(sel);if(el){el.classList.remove("just");void el.offsetWidth;el.classList.add("just")}}catch(e){}}
