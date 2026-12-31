@@ -1075,6 +1075,10 @@ body.lt .sl-aw{background:linear-gradient(150deg,#8a5a12,#5e4510 55%,#3a3d16)}
 .col-chev{display:inline-block;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 0 3px 10px;opacity:.5;transition:transform .2s;vertical-align:middle;flex:0 0 auto}
 .col-open .col-chev{transform:rotate(-135deg);margin-bottom:-3px}
 .sech:has(> span [data-go="coach"]) h2{white-space:nowrap;font-size:19px}
+.fm-off{opacity:.55}
+.fm-off .fm-dlk{position:absolute;top:3px;right:4px;font-size:11px;line-height:1;z-index:2}
+.pc.fm-off,.wkday.fm-off{position:relative}
+.wrow.fm-off .fm-wlk span{color:var(--muted)}
 </style>
 
 <div class="app" id="app">
@@ -9504,7 +9508,7 @@ function colApply(){const sc=document.querySelector("#main section.screen");if(!
   if(pw&&mv&&!pw.dataset.moved){const sh=pw.previousElementSibling;mv.after(pw);if(sh&&sh.classList.contains("sech"))mv.after(sh);pw.dataset.moved=1}
   if(mv){const k=[...mv.children];colMark(k[0],"wo-moves",k.slice(1))}
   const xg=sc.querySelector(":scope > .xgrid");if(xg){let s=xg.previousElementSibling;const body=[xg];while(s&&!s.classList.contains("sech")){body.unshift(s);s=s.previousElementSibling}if(s)colMark(s,"wo-ex",body)}}
- else if(tab==="grocery"){kids.forEach((c,i)=>{if(c.classList.contains("card")&&!c.querySelector('b[style*="--bad"]'))colCard(c,"gr"+i)})}}
+ else if(tab==="grocery"){kids.forEach((c,i)=>{if(c.classList.contains("card")&&!c.querySelector('b[style*="--bad"]')&&!c.querySelector("#boughtAll,.bar"))colCard(c,"gr"+i)})}}
 (function(){const _r=render;render=function(){const x=_r.apply(this,arguments);try{colApply()}catch(e){}return x}})();
 function colTap(e){const h=e.target.closest("[data-colh]");if(!h)return;const c=e.target.closest("button,input,select,textarea,a,label,.seg,.step");if(c&&c!==h&&h.contains(c))return;
  if(e.type==="keydown"){if(e.key!=="Enter"&&e.key!==" ")return;e.preventDefault()}
@@ -9543,6 +9547,41 @@ document.addEventListener("click",e=>{if(!S.onboarded||!fmLocked())return;
 try{Object.assign(I18N.ur,{"Today's workout is locked":"آج کی ورزش لاک ہے","Open it with a key or a short ad.":"اسے چابی یا ایک مختصر اشتہار سے کھولیں۔","Today's meal plan is locked":"آج کا کھانے کا پلان لاک ہے","🔒 Open meal plan":"🔒 کھانے کا پلان کھولیں","🔒 Open workout":"🔒 ورزش کھولیں","The coach opens with today's meal plan":"کوچ آج کے کھانے کے پلان کے ساتھ کھلتا ہے","Open today's meal plan with a key or a short ad, and the coach opens with it until midnight.":"آج کا کھانے کا پلان چابی یا مختصر اشتہار سے کھولیں، کوچ بھی آدھی رات تک ساتھ کھل جائے گا۔","Open today's meal plan":"آج کا کھانے کا پلان کھولیں","With a key or a short ad":"چابی یا مختصر اشتہار سے","Today's workout is locked. Open it with a key from your daily tasks, a short ad, or Premium, and I'll help you with it.":"آج کی ورزش لاک ہے۔ اسے روزانہ کے کاموں کی چابی، مختصر اشتہار یا پریمیم سے کھولیں، پھر میں مدد کروں گا۔"});
  Object.assign(I18N.ar,{"Today's workout is locked":"تمرين اليوم مقفل","Open it with a key or a short ad.":"افتحه بمفتاح أو بإعلان قصير.","Today's meal plan is locked":"خطة وجبات اليوم مقفلة","🔒 Open meal plan":"🔒 افتح خطة الوجبات","🔒 Open workout":"🔒 افتح التمرين","The coach opens with today's meal plan":"المدرب يُفتح مع خطة وجبات اليوم","Open today's meal plan with a key or a short ad, and the coach opens with it until midnight.":"افتح خطة وجبات اليوم بمفتاح أو بإعلان قصير، ويُفتح المدرب معها حتى منتصف الليل.","Open today's meal plan":"افتح خطة وجبات اليوم","With a key or a short ad":"بمفتاح أو بإعلان قصير","Today's workout is locked. Open it with a key from your daily tasks, a short ad, or Premium, and I'll help you with it.":"تمرين اليوم مقفل. افتحه بمفتاح من مهامك اليومية أو بإعلان قصير أو ببريميوم، وسأساعدك فيه."});
  Object.assign(I18N.hi,{"Today's workout is locked":"आज का वर्कआउट लॉक है","Open it with a key or a short ad.":"इसे चाबी या एक छोटे विज्ञापन से खोलें।","Today's meal plan is locked":"आज का खाने का प्लान लॉक है","🔒 Open meal plan":"🔒 खाने का प्लान खोलें","🔒 Open workout":"🔒 वर्कआउट खोलें","The coach opens with today's meal plan":"कोच आज के खाने के प्लान के साथ खुलता है","Open today's meal plan with a key or a short ad, and the coach opens with it until midnight.":"आज का खाने का प्लान चाबी या छोटे विज्ञापन से खोलें, कोच भी आधी रात तक साथ खुल जाएगा।","Open today's meal plan":"आज का खाने का प्लान खोलें","With a key or a short ad":"चाबी या छोटे विज्ञापन से","Today's workout is locked. Open it with a key from your daily tasks, a short ad, or Premium, and I'll help you with it.":"आज का वर्कआउट लॉक है। इसे रोज़ के कामों की चाबी, छोटे विज्ञापन या प्रीमियम से खोलें, फिर मैं मदद करूँगा।"})}catch(e){}
+
+/* ---------- 1.24: which days a free user can open. Trial: 1 week. After the trial: today only. Premium: every day ---------- */
+function fmDayOK(n){if(isPremium())return true;const t=todayN();if(fmLocked())return n===t;fmInit();
+ return n>=Math.min(S.fm.start,t)&&n<=Math.min(S.fm.start+S.fm.len-1,t+6)}
+const fmFree=()=>!isPremium();
+const FM_DLK='<span class="fm-dlk" aria-hidden="true">🔒</span>';
+const fmHide='<span class="iconbtn" style="visibility:hidden" aria-hidden="true"></span>';
+/* Meals */
+(function(){const _vd=vDiet;vDiet=function(){if(!fmFree())return _vd();
+ if(fmLocked()){dietMode="day";dietN=todayN()}else{if(dietMode==="month")dietMode="week";if(dietMode==="day"&&!fmDayOK(dietN))dietN=todayN()}
+ let h=_vd();
+ if(fmLocked()){h=h.replace(/<div class="seg" role="tablist">[\s\S]*?<\/div>/,"").replace(/<button class="iconbtn" data-dn="-1"[^>]*>[\s\S]*?<\/button>/,"").replace(/<button class="iconbtn" data-dn="1"[^>]*>[\s\S]*?<\/button>/,"").replace(/<span class="row" style="gap:12px;white-space:nowrap;flex:0 0 auto">([\s\S]*?)<button class="sech-a" data-dmode="week">[\s\S]*?<\/button><\/span>/,'<span class="row" style="gap:12px;white-space:nowrap;flex:0 0 auto">$1</span>').replace(/<button class="sech-a" data-dmode="week">[\s\S]*?<\/button>/,"");return h}
+ h=h.replace(/<button class="[^"]*" data-dmode="month">[\s\S]*?<\/button>/,"");
+ if(dietMode==="day"){if(!fmDayOK(dietN-1))h=h.replace(/<button class="iconbtn" data-dn="-1"[^>]*>[\s\S]*?<\/button>/,fmHide);if(!fmDayOK(dietN+1))h=h.replace(/<button class="iconbtn" data-dn="1"[^>]*>[\s\S]*?<\/button>/,fmHide)}
+ if(dietMode==="week"){const d=fromN(dietN),mon=dietN-((d.getDay()+6)%7);
+  if(![...Array(7)].some((_,i)=>fmDayOK(mon-7+i)))h=h.replace(/<button class="iconbtn" data-dn="-7"[^>]*>[\s\S]*?<\/button>/,fmHide);
+  if(![...Array(7)].some((_,i)=>fmDayOK(mon+7+i)))h=h.replace(/<button class="iconbtn" data-dn="7"[^>]*>[\s\S]*?<\/button>/,fmHide);
+  h=h.replace(/<button class="wrow([^"]*)" data-openday="(-?\d+)">[\s\S]*?<span class="wmeals">[\s\S]*?<\/span>(\s*<span style="display:flex)/g,(m,c,n,rest)=>fmDayOK(+n)?m:m.replace(/<span class="wmeals">[\s\S]*?<\/span>(?=\s*<span style="display:flex)/,'<span class="wmeals fm-wlk"><span>🔒 Premium</span></span>').replace('class="wrow','class="wrow fm-off'))}
+ return h}})();
+/* Workout */
+(function(){const _vw=vWorkout;vWorkout=function(){if(!fmFree()||!S.trainOn)return _vw();
+ if(!fmDayOK(woDay)){woDay=todayN();previewEx=null}
+ let h=_vw();
+ if(fmLocked()){const a=h.indexOf('<div class="sech"><h2>Your exercises</h2>');if(a>0){const xi=h.indexOf('<div class="xgrid"',a);if(xi>0){let dep=0,i=xi;const re=/<div\b|<\/div>/g;re.lastIndex=xi;let m;while((m=re.exec(h))){dep+=m[0]==="</div>"?-1:1;if(dep===0){i=re.lastIndex;break}}h=h.slice(0,a)+h.slice(i)}}}
+ h=h.replace(/<button class="(dtile|pc|wkday)([^"]*)" data-woday="(-?\d+)"([^>]*)>/g,(m,c,c2,n,r)=>fmDayOK(+n)?m:`<button class="${c}${c2} fm-off" data-woday="${n}"${r}>${FM_DLK}`);
+ return h}})();
+/* other days: Premium */
+document.addEventListener("click",e=>{if(!S.onboarded||!fmFree())return;
+ const t=e.target.closest("[data-openday],[data-dn],[data-woday],[data-mon]");if(!t)return;let n=null;
+ if(t.dataset.openday!=null)n=+t.dataset.openday;
+ else if(t.dataset.woday!=null)n=+t.dataset.woday;
+ else if(t.dataset.dn!=null){const s=+t.dataset.dn;if(Math.abs(s)===7){const d=fromN(dietN),mon=dietN-((d.getDay()+6)%7)+s;if([...Array(7)].some((_,i)=>fmDayOK(mon+i)))return;n=NaN}else n=dietN+s}
+ else if(t.dataset.mon!=null)n=NaN;
+ if(n!==null&&(Number.isNaN(n)||!fmDayOK(n))){e.stopImmediatePropagation();e.preventDefault();toast("info","Other days are in Premium",fmLocked()?"Premium shows every day of your plan.":"Your free week shows 7 days. Premium shows every day.",4000)}},true);
+try{Object.assign(I18N.ur,{"🔒 Premium":"🔒 پریمیم","Your free week shows 7 days. Premium shows every day.":"مفت ہفتے میں 7 دن نظر آتے ہیں۔ پریمیم میں ہر دن۔"});Object.assign(I18N.ar,{"🔒 Premium":"🔒 بريميوم","Your free week shows 7 days. Premium shows every day.":"أسبوعك المجاني يعرض 7 أيام. بريميوم يعرض كل يوم."});Object.assign(I18N.hi,{"🔒 Premium":"🔒 प्रीमियम","Your free week shows 7 days. Premium shows every day.":"मुफ़्त हफ़्ते में 7 दिन दिखते हैं। प्रीमियम में हर दिन।"})}catch(e){}
 
 /* ================= EVENTS ================= */
 function popPick(sel){try{const el=document.querySelector(sel);if(el){el.classList.remove("just");void el.offsetWidth;el.classList.add("just")}}catch(e){}}
